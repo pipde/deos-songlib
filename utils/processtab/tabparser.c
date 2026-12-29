@@ -17,7 +17,7 @@ static void addASTCommandToASTTab(ASTCommand *, ASTTab *);
 static void addASTCourseToASTStave(ASTCourse *, ASTStave *);    
 static void addASTMeasureToASTCourse(ASTMeasure *, ASTCourse *);
 
-static char peekChar(FILE *);
+static int peekChar(FILE *);
 static char *trimWhiteSpace(char *);
 static void skipWhiteSpace(FILE *);
 
@@ -99,7 +99,7 @@ parseTab(FILE *in)
     {
     ASTTab *t = newASTTab();
     ASTCommand *c;
-    char ch;
+    int ch;
     int i = 0;
 
     while ((ch = peekChar(in)) && ch != EOF)
@@ -129,7 +129,7 @@ ASTCommand *
 parseCommand(FILE *in)
     {
     ASTCommand *c = newASTCommand();
-    char ch;
+    int ch;
     ASTAttribute *a = 0;
     ASTStave *s = 0;
     char *comment = 0;
@@ -183,7 +183,7 @@ parseAttribute(FILE *in)
     ASTAttribute *a = newASTAttribute();
     char aNameBuffer[AST_ATTRIBUTE_NAME_LENGTH_MAX];
     int index = 0;
-    char ch;
+    int ch;
 //    printf("[parseAttribute]\n");
     
     /* attribute names must be valid C identifiers */
@@ -250,7 +250,7 @@ parseJSON(FILE *in)
        Its only intended use is to consume input through the end brace of a JSON string.
      */
     
-    char ch;
+    int ch;
     char buffer[JSON_LENGTH_MAX];
     int index = 0;
     int braceLevel = 0;
@@ -324,7 +324,7 @@ parseStave(FILE *in)
     ASTStave *s = newASTStave();
     ASTCourse *c = 0;
     int i, j;
-    char ch;
+    int ch;
     
     /* parseCourse consumes newline for each line, so if another is found, the stave is finished */
     while ((ch = peekChar(in)) && ch != EOF && ch != '\n')
@@ -390,7 +390,7 @@ parseCourse(FILE *in)
     {
     ASTCourse *c = newASTCourse();
     ASTMeasure *m;
-    char ch;
+    int ch;
     char buffer[AST_COURSE_NAME_LENGTH_MAX];
     int index = 0;
     
@@ -450,7 +450,7 @@ ASTMeasure *
 parseMeasure(FILE *in)
     {
     ASTMeasure *m = newASTMeasure();
-    char ch;
+    int ch;
     char buffer[AST_MEASURE_LENGTH_MAX];
     int index = 0;
     
@@ -484,7 +484,7 @@ parseMeasure(FILE *in)
 char *
 parseComment(FILE *in)
     {
-    char ch;
+    int ch;
     char buffer[COMMENT_LENGTH_MAX];
     int index = 0;
     
@@ -547,10 +547,10 @@ addASTMeasureToASTCourse(ASTMeasure *m, ASTCourse *c)
     
 /******** File reading ********/
 
-static char
+static int
 peekChar(FILE *in)
     {
-    char ch;    
+    int ch;
     ch = fgetc(in);
     ungetc(ch, in);
     return ch;
